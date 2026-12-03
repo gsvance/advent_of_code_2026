@@ -35,7 +35,7 @@ size_t read_container_ids(uint32_t container_ids[], const char * file) {
     return count;
 }
 
-size_t get_index_of_maximum(uint32_t array[], size_t count) {
+size_t get_index_of_maximum(const uint32_t array[], size_t count) {
     if (count == 0) {
         crash("cannot get index of maximum in empty array");
     }
@@ -51,7 +51,9 @@ size_t get_index_of_maximum(uint32_t array[], size_t count) {
 #define HOW_MANY_MOST_COMMON 3
 
 void find_most_common_ids(
-    uint32_t most_common_ids[], uint32_t container_ids[], size_t ids_count
+    uint32_t most_common_ids[],
+    const uint32_t container_ids[],
+    size_t ids_count
 ) {
     uint32_t ids_histogram[LARGEST_CONTAINER_ID + 1];
     for (size_t i = 0; i <= LARGEST_CONTAINER_ID; i++) {
@@ -75,7 +77,7 @@ void find_most_common_ids(
     }
 }
 
-uint32_t get_product(uint32_t array[], size_t count) {
+uint32_t get_product(const uint32_t array[], size_t count) {
     uint32_t result = 1;
     for (size_t i = 0; i < count; i++) {
         result *= array[i];
@@ -94,7 +96,7 @@ void part_1(const char * file) {
     printf("part 1: %llu\n", (unsigned long long) product);
 }
 
-size_t get_index_of_nonzero_minimum(uint32_t array[], size_t count) {
+size_t get_index_of_nonzero_minimum(const uint32_t array[], size_t count) {
     if (count == 0) {
         crash("cannot get index of nonzero minimum in empty array");
     }
@@ -124,7 +126,9 @@ size_t get_index_of_nonzero_minimum(uint32_t array[], size_t count) {
 #define HOW_MANY_LEAST_COMMON HOW_MANY_MOST_COMMON
 
 void find_least_common_ids(
-    uint32_t least_common_ids[], uint32_t container_ids[], size_t ids_count
+    uint32_t least_common_ids[],
+    const uint32_t container_ids[],
+    size_t ids_count
 ) {
     uint32_t ids_histogram[LARGEST_CONTAINER_ID + 1];
     for (size_t i = 0; i <= LARGEST_CONTAINER_ID; i++) {
