@@ -72,9 +72,36 @@ def part_1(file: pathlib.Path) -> None:
     print('part 1:', squares)
 
 
+def count_rotated_squares(trees: set[Point]) -> int:
+    width_or_height_limit = compute_side_length_limit(trees)
+    length_pairs: list[tuple[int, int]] = []
+    for length_a in range(1, width_or_height_limit + 1):
+        for length_b in range(1, width_or_height_limit + 1):
+            if length_a + length_b <= width_or_height_limit:
+                length_pairs.append((length_a, length_b))
+
+    count = 0
+    for top_corner in trees:
+        for length_a, length_b in length_pairs:
+            left_corner = top_corner.shift_by(dr=length_a, dc=-length_b)
+            if left_corner not in trees:
+                continue
+            right_corner = top_corner.shift_by(dr=length_b, dc=length_a)
+            if right_corner not in trees:
+                continue
+            bottom_corner = left_corner.shift_by(dr=length_b, dc=length_a)
+            if bottom_corner not in trees:
+                continue
+            count += 1
+    return count
+
+
 def part_2(file: pathlib.Path) -> None:
-    file.read_text(encoding='ascii')
-    print('part 2:', )
+    tree_map = file.read_text(encoding='ascii')
+    trees = parse_tree_map(tree_map)
+    squares = count_squares(trees)
+    squares += count_rotated_squares(trees)
+    print('part 2:', squares)
 
 
 if __name__ == '__main__':
