@@ -147,6 +147,33 @@
             "cwd": "${fileDirname}",
             "console": "integratedTerminal",
             "args": ["example_15.txt"]
+        },
+        {
+            "name": "Example 16",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "console": "integratedTerminal",
+            "args": ["example_16.txt"]
+        },
+        {
+            "name": "Example 17",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "console": "integratedTerminal",
+            "args": ["example_17.txt"]
+        },
+        {
+            "name": "Example 18",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${file}",
+            "cwd": "${fileDirname}",
+            "console": "integratedTerminal",
+            "args": ["example_18.txt"]
         }
     ]
 }
