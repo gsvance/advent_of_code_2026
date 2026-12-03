@@ -16,6 +16,9 @@ void crash(const char * error_message) {
 size_t read_container_ids(uint32_t container_ids[], const char * file) {
     size_t count = 0;
     FILE * file_pointer = fopen(file, "r");
+    if (file_pointer == NULL) {
+        crash("unable to open the input file");
+    }
 
     unsigned long long container_id = 0;
     while (fscanf(file_pointer, "%llu", &container_id) == 1) {
