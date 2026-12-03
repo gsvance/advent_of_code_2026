@@ -5,3 +5,6 @@ __pycache__/
 # Advent of Code input files to ignore
 example*.txt
 input.txt
+
+# Compiled executables for secondary solutions in C
+dec_01/secondary_dec_01
