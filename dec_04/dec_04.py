@@ -1,6 +1,4 @@
-from collections import deque
-from collections.abc import Iterator
-import itertools as it
+from collections.abc import Iterable
 import pathlib
 import sys
 from typing import Final
@@ -10,9 +8,9 @@ COLORS: Final[tuple[str, ...]] = ('r', 'o', 'y', 'g', 'b', 'v')
 ILLEGIBLE: Final[str] = '?'
 
 
-def parse_barcodes(list_of_existing_barcodes: str) -> list[str]:
+def parse_barcodes(barcodes_text: str) -> list[str]:
     barcodes: list[str] = []
-    for line in list_of_existing_barcodes.strip().splitlines():
+    for line in barcodes_text.strip().splitlines():
         barcode = line.strip()
         for char in barcode:
             if char not in COLORS and char != ILLEGIBLE:
@@ -21,55 +19,68 @@ def parse_barcodes(list_of_existing_barcodes: str) -> list[str]:
     return barcodes
 
 
-def all_instructions_options(length: int) -> Iterator[str]:
-    for instructions_tuple in it.product(COLORS, repeat=length):
-        yield ''.join(instructions_tuple)
+def get_sole_element[T](iterable: Iterable[T]) -> T:
+    iterable_as_list = list(iterable)
+    if len(iterable_as_list) == 0:
+        raise ValueError('iterable contains no elements')
+    if len(iterable_as_list) > 1:
+        raise ValueError('iterable contains more than one element')
+    return iterable_as_list[0]
 
 
-def instructions_generate_barcode(instructions: str, barcode: str) -> bool:
-    for index, barcode_char in enumerate(barcode):
-        if barcode_char == ILLEGIBLE:
+def try_determining_instructions(
+    barcode: str, instructions_count: int,
+) -> str | None:
+    color_options: list[set[str]] = [set() for _ in range(instructions_count)]
+    for i, color in enumerate(barcode):
+        wrapped_index = i % instructions_count
+        color_options[wrapped_index].add(color)
+
+    instructions: list[str] = []
+
+    for color_set in color_options:
+        if len(color_set) > 2:
+            return None
+        if len(color_set) > 1 and ILLEGIBLE not in color_set:
+            return None
+        if color_set == {ILLEGIBLE}:
+            instructions.append(next(iter(COLORS)))
             continue
-        wrapped_index = index % len(instructions)
-        if barcode_char != instructions[wrapped_index]:
-            return False
-    return True
+        if ILLEGIBLE in color_set:
+            instructions.append(get_sole_element(color_set - {ILLEGIBLE}))
+            continue
+        instructions.append(get_sole_element(color_set))
+
+    return ''.join(instructions)
 
 
-SENTINEL: Final[str] = 'SENTINEL'
-
-
-def count_required_instructions(barcodes: list[str]) -> int:
-    max_barcode_length = max(len(barcode) for barcode in barcodes)
-    barcode_queue: deque[str] = deque(barcodes)
-    required_instructions = 0
-
-    for number_of_instructions in range(1, max_barcode_length + 1):
-        for instructions in all_instructions_options(number_of_instructions):
-            barcode_queue.append(SENTINEL)
-            while barcode_queue[0] != SENTINEL:
-                barcode = barcode_queue.popleft()
-                if instructions_generate_barcode(instructions, barcode):
-                    required_instructions += number_of_instructions
-                else:
-                    barcode_queue.append(barcode)
-            assert barcode_queue.popleft() == SENTINEL
-            if len(barcode_queue) == 0:
-                return required_instructions
-
-    raise RuntimeError('failed to successfully generate all barcodes')
+def find_fewest_instructions_required(barcode: str) -> int:
+    for number_of_instructions in range(1, len(barcode) + 1):
+        instructions = try_determining_instructions(
+            barcode, number_of_instructions
+        )
+        if instructions is not None:
+            return number_of_instructions
+    raise RuntimeError(
+        f'failed to find any instructions to generate barcode: {barcode!r}'
+    )
 
 
 def part_1(file: pathlib.Path) -> None:
     list_of_existing_barcodes = file.read_text(encoding='ascii')
     barcodes = parse_barcodes(list_of_existing_barcodes)
-    required_instructions = count_required_instructions(barcodes)
-    print('part 1:', required_instructions)
+    instructions_required = [
+        find_fewest_instructions_required(barcode) for barcode in barcodes
+    ]
+    print('part 1:', sum(instructions_required))
 
 
 def part_2(file: pathlib.Path) -> None:
-    file.read_text(encoding='ascii')
-    print('part 2:', )
+    list_of_big_barcode_parts = file.read_text(encoding='ascii')
+    constituent_barcodes = parse_barcodes(list_of_big_barcode_parts)
+    big_barcode = ''.join(constituent_barcodes)
+    instructions_required = find_fewest_instructions_required(big_barcode)
+    print('part 2:', instructions_required)
 
 
 if __name__ == '__main__':
