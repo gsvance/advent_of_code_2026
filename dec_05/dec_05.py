@@ -142,9 +142,35 @@ def part_1(file: pathlib.Path) -> None:
     print('part 1:', sum(obtainable_numbers))
 
 
+def find_every_obtainable_number(
+    buttons: list[Button], max_digits: int,
+) -> set[int]:
+    if max_digits < 1:
+        raise ValueError('max number of digits cannot be less than 1')
+
+    number_sets_by_presses = [{0}]
+
+    while len(number_sets_by_presses[-1]) > 0:
+        number_sets_by_presses.append(set())
+        previous_set = number_sets_by_presses[-2]
+        current_set = number_sets_by_presses[-1]
+        for number in previous_set:
+            for button in buttons:
+                new_number = button.press_for(number)
+                if new_number < 10 ** max_digits:
+                    current_set.add(new_number)
+        for j in range(len(number_sets_by_presses) - 1):
+            current_set -= number_sets_by_presses[j]
+
+    set_union = functools.reduce(operator.or_, number_sets_by_presses)
+    return set_union
+
+
 def part_2(file: pathlib.Path) -> None:
-    file.read_text(encoding='ascii')
-    print('part 2:', )
+    available_buttons = file.read_text(encoding='ascii')
+    buttons = parse_microwave_buttons(available_buttons)
+    obtainable_numbers = find_every_obtainable_number(buttons, max_digits=4)
+    print('part 2:', sum(obtainable_numbers))
 
 
 if __name__ == '__main__':
